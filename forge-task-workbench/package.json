@@ -1,0 +1,14 @@
+{
+  "name": "forge-task-workbench",
+  "version": "1.0.0",
+  "description": "A full-stack mini project: a task manager backed by a zero-dependency Node.js REST API.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {},
+  "license": "MIT"
+}

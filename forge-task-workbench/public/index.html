@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Forge — Task Workbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="brand__mark" width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 22L13 13M13 13L11 7L16 4L18 9L23 11L20 16L13 13Z" stroke="var(--ember)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="5" cy="25" r="1.6" fill="var(--ember)"/>
+      </svg>
+      <div>
+        <h1>Forge</h1>
+        <p class="brand__sub">Task Workbench</p>
+      </div>
+    </div>
+
+    <section class="stats" aria-label="Task counts">
+      <div class="stat">
+        <span class="stat__value" id="stat-total">0</span>
+        <span class="stat__label">on the bench</span>
+      </div>
+      <div class="stat-row">
+        <div class="stat-chip"><i class="dot dot--raw"></i>Raw <b id="stat-raw">0</b></div>
+        <div class="stat-chip"><i class="dot dot--forging"></i>Forging <b id="stat-forging">0</b></div>
+        <div class="stat-chip"><i class="dot dot--tempered"></i>Tempered <b id="stat-tempered">0</b></div>
+      </div>
+    </section>
+
+    <section class="legend" aria-label="Priority legend">
+      <h2>Heat legend</h2>
+      <div class="legend__row"><span class="gauge gauge--low"><i></i></span> Low</div>
+      <div class="legend__row"><span class="gauge gauge--medium"><i></i></span> Medium</div>
+      <div class="legend__row"><span class="gauge gauge--high"><i></i></span> High</div>
+    </section>
+
+    <section class="filter" aria-label="Filter by priority">
+      <h2>Filter by heat</h2>
+      <div class="filter__buttons" id="priority-filters">
+        <button class="pill is-active" data-priority="">All</button>
+        <button class="pill" data-priority="low">Low</button>
+        <button class="pill" data-priority="medium">Medium</button>
+        <button class="pill" data-priority="high">High</button>
+      </div>
+    </section>
+
+    <p class="sidebar__hint">Drop a task on the anvil, watch it heat up in <b>Forging</b>, then pull it out <b>Tempered</b> when it's done.</p>
+  </aside>
+
+  <main class="workbench">
+
+    <header class="workbench__header">
+      <div>
+        <h2>The Bench</h2>
+        <p>Everything you're building, in one place.</p>
+      </div>
+      <button id="open-form-btn" class="btn btn--primary">
+        <span class="btn__spark">✦</span> New task
+      </button>
+    </header>
+
+    <form id="task-form" class="task-form hidden" novalidate>
+      <div class="task-form__row">
+        <label for="title">Title</label>
+        <input type="text" id="title" name="title" placeholder="What needs forging?" required maxlength="120" />
+      </div>
+      <div class="task-form__row">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="2" placeholder="Optional detail" maxlength="400"></textarea>
+      </div>
+      <div class="task-form__grid">
+        <div class="task-form__row">
+          <label for="priority">Heat (priority)</label>
+          <select id="priority" name="priority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+        <div class="task-form__row">
+          <label for="status">Stage</label>
+          <select id="status" name="status">
+            <option value="raw" selected>Raw</option>
+            <option value="forging">Forging</option>
+            <option value="tempered">Tempered</option>
+          </select>
+        </div>
+      </div>
+      <div class="task-form__actions">
+        <button type="button" id="cancel-form-btn" class="btn btn--ghost">Cancel</button>
+        <button type="submit" class="btn btn--primary">Add to bench</button>
+      </div>
+      <p class="form-error" id="form-error" hidden></p>
+    </form>
+
+    <div class="columns" id="columns">
+      <section class="column" data-status="raw">
+        <h3 class="column__title"><i class="dot dot--raw"></i> Raw</h3>
+        <div class="column__list" id="list-raw"></div>
+      </section>
+      <section class="column" data-status="forging">
+        <h3 class="column__title"><i class="dot dot--forging"></i> Forging</h3>
+        <div class="column__list" id="list-forging"></div>
+      </section>
+      <section class="column" data-status="tempered">
+        <h3 class="column__title"><i class="dot dot--tempered"></i> Tempered</h3>
+        <div class="column__list" id="list-tempered"></div>
+      </section>
+    </div>
+
+  </main>
+</div>
+
+<template id="task-card-template">
+  <article class="card">
+    <div class="card__gauge"><i></i></div>
+    <div class="card__body">
+      <div class="card__top">
+        <h4 class="card__title"></h4>
+        <button class="card__delete" title="Delete task" aria-label="Delete task">✕</button>
+      </div>
+      <p class="card__desc"></p>
+      <div class="card__footer">
+        <span class="card__date"></span>
+        <select class="card__move" aria-label="Move to stage">
+          <option value="raw">Raw</option>
+          <option value="forging">Forging</option>
+          <option value="tempered">Tempered</option>
+        </select>
+      </div>
+    </div>
+  </article>
+</template>
+
+<script src="script.js"></script>
+</body>
+</html>
